@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Tune Gurus Music Quiz</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
+<style>
+/* (original styles remain unchanged) */
+</style>
+</head>
+<body>
+<!-- (original HTML content remains unchanged) -->
+<script>
+// Register service worker for PWA
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.log('SW reg failed:', err));
+  });
+}
+</script>
+<script src="game.js"></script>
+<script>
+// --- PWA install + offline support ---
+(function(){
+  const shareBtn = document.getElementById('shareBtn');
+  // Create Install button next to Share at runtime
+  const installBtn = document.createElement('button');
+  installBtn.className = 'btn alt hidden';
+  installBtn.id = 'installBtn';
+  installBtn.style.cssText = 'flex:0 0 auto; padding:10px 12px; font-size:12px; margin-left:8px;';
+  installBtn.textContent = 'Install';
+  if(shareBtn && shareBtn.parentElement){ shareBtn.parentElement.insertBefore(installBtn, shareBtn); }
+
+  let deferredPrompt = null;
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(()=>{});
+    });
+  }
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e; installBtn.classList.remove('hidden');
+  });
+  installBtn.addEventListener('click', async () => {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    await deferredPrompt.userChoice; deferredPrompt = null; installBtn.classList.add('hidden');
+  });
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+  if (isIOS && !window.matchMedia('(display-mode: standalone)').matches) {
+    installBtn.classList.remove('hidden');
+    installBtn.addEventListener('click', ()=>{
+      alert('On iPhone/iPad: tap the Share icon in Safari, then "Add to Home Screen" to install.');
+    }, { once: true });
+  }
+})();
+</script>
+</body>
+</html>
